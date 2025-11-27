@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <title>ログイン</title>
+  <style>
+    body { font-family: "Yu Gothic"; margin: 0; background: #ffffff; }
+    .wrapper { width: 360px; margin: 60px auto; text-align: center; position: relative; }
+    h1 { margin-bottom: 10px; }
+    .user { position: absolute; right: 0; top: 5px; font-size: 15px; color: #ff0000; cursor: pointer; }
+    form { margin-top: 25px; text-align: left; }
+    label { display: block; margin-bottom: 4px; font-size: 18px; }
+    input[type="text"], input[type="password"] {
+      width: 100%; padding: 8px; border: 1px solid #999;
+      margin-bottom: 18px; background: #f6f6f6; font-size: 18px;
+    }
+    .login-btn { width: 100%; padding: 10px 0; background: #ff0000; color: #fff; border: none; cursor: pointer; }
+    .error-message { color: #e00000; margin-top: 10px; min-height: 18px; }
+  </style>
+</head>
+
+<body>
+  <div class="wrapper">
+    <h1>ログイン</h1>
+    <div class="user">管理者用</div>
+
+    <div id="errorBox" class="error-message"></div>
+
+    <form id="loginForm">
+      <label for="userId">ID</label>
+      <input id="userId" type="text">
+
+      <label for="password">パスワード</label>
+      <input id="password" type="password">
+
+      <button type="submit" class="login-btn">ログイン</button>
+    </form>
+  </div>
+
+  <script>
+    document.getElementById("loginForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const id = document.getElementById("userId").value;
+      const pw = document.getElementById("password").value;
+      const errorBox = document.getElementById("errorBox");
+
+      if (!id || !pw) {
+        errorBox.textContent = "ID と パスワードを入力してください。";
+        return;
+      }
+      errorBox.textContent = "";
+
+      const res = await fetch("admin_login.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ login_id: id, password: pw })
+      });
+      const data = await res.json();
+
+      if (!data.success) {
+        errorBox.textContent = data.message;
+      } else {
+        window.location.href = data.redirect_url;
+      }
+    });
+  </script>
+</body>
+</html>
